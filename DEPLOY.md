@@ -64,7 +64,8 @@ before the first update after that, as root:
 ssh root@<droplet-ip> 'corepack enable pnpm'
 ```
 `deploy/update.sh` then removes npm's `node_modules` once and installs with `pnpm install --frozen-lockfile --prod`
-(corepack fetches the pnpm version in `package.json`'s `packageManager` into the `vaultrun` user's cache).
+(corepack fetches the pnpm version in `package.json`'s `packageManager`, pnpm 12, into the `vaultrun` user's cache;
+pnpm 12 needs Node 22 or newer, which the droplet's 22.23 is).
 
 - **Game files** (`index.html`, `css/`, `js/`): push to `main`. Pages redeploys in a minute or two.
 - **Server** (`server.js`, dependencies): push to `main`, then
