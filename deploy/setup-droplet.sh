@@ -8,7 +8,7 @@ DOMAIN=vault-run-realtime.onlineplaymoneybank.com
 REPO=https://github.com/Eti-C/vault-run.git
 APP_DIR=/opt/vault-run
 
-# Small droplets (512 MB) need swap headroom for apt and npm.
+# Small droplets (512 MB) need swap headroom for apt and pnpm.
 if ! swapon --show | grep -q .; then
   fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
@@ -22,6 +22,9 @@ if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split("."
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -yq nodejs
 fi
+# pnpm through Node's corepack: /usr/bin/pnpm, which runs the version package.json's packageManager names
+# (downloaded once into the app user's ~/.cache/node/corepack).
+corepack enable pnpm
 
 id vaultrun >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/vaultrun --shell /usr/sbin/nologin vaultrun
 install -d -o vaultrun -g vaultrun "$APP_DIR"
@@ -32,7 +35,9 @@ if [ -d "$APP_DIR/.git" ]; then
 else
   as_app git clone "$REPO" "$APP_DIR"
 fi
-(cd "$APP_DIR" && as_app npm ci --omit=dev)
+# An npm-era node_modules (no .modules.yaml) goes first: pnpm installs from scratch.
+(cd "$APP_DIR" && { [ ! -d node_modules ] || [ -f node_modules/.modules.yaml ] || as_app rm -rf node_modules; } \
+  && as_app env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile --prod)
 
 cp "$APP_DIR/deploy/vault-run.service" /etc/systemd/system/vault-run.service
 systemctl daemon-reload

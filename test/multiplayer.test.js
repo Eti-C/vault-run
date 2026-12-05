@@ -1,4 +1,4 @@
-/* Multiplayer server tests — run with:  npm test
+/* Multiplayer server tests — run with:  pnpm test
    Starts the real server.js on a random port and drives it with fake players. */
 
 const { test, before, after } = require('node:test');

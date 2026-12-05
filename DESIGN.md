@@ -216,10 +216,10 @@ For local dev, leave it as `null` (auto-connects to `localhost:3000`).
 ### Running the multiplayer server in the background
 
 ```bash
-npm install
+pnpm install
 node server.js          # foreground (good for testing)
 # or keep it running after logout:
-npx pm2 start server.js --name vault-run
+pnpm dlx pm2 start server.js --name vault-run   # (the droplet uses systemd instead: DEPLOY.md)
 ```
 
 ---

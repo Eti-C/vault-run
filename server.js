@@ -2,7 +2,7 @@
    VAULT RUN — Multiplayer Server
    ─────────────────────────────────────────────────────────────
    Start:   node server.js        (then open http://localhost:3000)
-   Requires: npm install          (installs express + socket.io)
+   Requires: pnpm install         (installs express + socket.io)
 
    The server is OPTIONAL. The game runs as single-player without it.
 

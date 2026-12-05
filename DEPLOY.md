@@ -47,7 +47,7 @@ Ubuntu droplet with your SSH key. After the `vault-run-realtime` A record resolv
 ssh root@<droplet-ip> 'bash -s' < deploy/setup-droplet.sh
 ```
 
-That script (safe to re-run) installs Node 22, nginx, and certbot; clones this
+That script (safe to re-run) installs Node 22, nginx, and certbot; enables pnpm through corepack; clones this
 repo to `/opt/vault-run`; runs it as the unprivileged `vaultrun` user under
 systemd (`deploy/vault-run.service`, listening on 127.0.0.1:3000 only); puts
 nginx in front (`deploy/nginx-vault-run.conf`, with websocket upgrade headers);
@@ -57,6 +57,14 @@ firewall (SSH + 80/443 only). Certificates auto-renew via certbot's timer.
 ---
 
 ## Updating
+
+**Once, since the switch to pnpm (2026-12-05):** the droplet has Node 22.23 with corepack 0.36 but no pnpm yet, so
+before the first update after that, as root:
+```bash
+ssh root@<droplet-ip> 'corepack enable pnpm'
+```
+`deploy/update.sh` then removes npm's `node_modules` once and installs with `pnpm install --frozen-lockfile --prod`
+(corepack fetches the pnpm version in `package.json`'s `packageManager` into the `vaultrun` user's cache).
 
 - **Game files** (`index.html`, `css/`, `js/`): push to `main`. Pages redeploys in a minute or two.
 - **Server** (`server.js`, dependencies): push to `main`, then
